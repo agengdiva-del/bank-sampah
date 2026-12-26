@@ -1,28 +1,14 @@
-name: Build APK Bank Sampah Arjawinangun
+name: Build Android APK
 
 on:
   push:
     branches:
       - main
       - master
-    tags:
-      - 'v*'
   workflow_dispatch:
-    inputs:
-      build_type:
-        description: 'Jenis APK yang akan dibuat'
-        required: true
-        default: 'debug'
-        type: choice
-        options:
-          - debug
-          - release
-
-permissions:
-  contents: write
 
 jobs:
-  build-android-apk:
+  build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
 
@@ -30,12 +16,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '20'
+          cache: 'npm'
 
-      - name: Setup Java 21 (Temurin)
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -43,140 +30,44 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '16.0'
+          api-level: 35
+          build-tools-version: '35.0.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Install project dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci
 
-      - name: Install Capacitor 7 & asset generator
-        run: |
-          npm install --no-save --legacy-peer-deps \
-            @capacitor/core@7 \
-            @capacitor/cli@7 \
-            @capacitor/android@7 \
-            @capacitor/assets@3
-
-      - name: Build web app (Vite)
+      - name: Build web assets
         run: npm run build
 
-      - name: Initialize Android project with Capacitor
-        run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
-
-      - name: Generate Android Launcher Icons & Splash Screen
-        run: |
-          npx @capacitor/assets generate \
-            --android \
-            --iconBackgroundColor '#0B6434' \
-            --iconBackgroundColorDark '#0B6434' \
-            --splashBackgroundColor '#0B6434' \
-            --splashBackgroundColorDark '#0B6434'
-
-      - name: Ensure AndroidManifest permissions & app metadata
-        run: |
-          python3 - << 'EOF'
-          import pathlib, re
-
-          manifest_path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
-          text = manifest_path.read_text(encoding="utf-8")
-
-          permissions = [
-              '<uses-permission android:name="android.permission.CAMERA" />',
-              '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
-          ]
-          for perm in permissions:
-              if perm not in text:
-                  text = text.replace("</manifest>", f"    {perm}\n</manifest>")
-
-          # Ensure hardware camera is optional so APK installs on all phones
-          camera_feat = '<uses-feature android:name="android.hardware.camera" android:required="false" />'
-          if camera_feat not in text:
-              text = text.replace("</manifest>", f"    {camera_feat}\n</manifest>")
-
-          manifest_path.write_text(text, encoding="utf-8")
-
-          # Sync Android app label
-          strings_path = pathlib.Path("android/app/src/main/res/values/strings.xml")
-          if strings_path.exists():
-              s = strings_path.read_text(encoding="utf-8")
-              s = re.sub(r'<string name="app_name">.*?</string>',
-                         '<string name="app_name">Bank Sampah Arjawinangun</string>', s)
-              s = re.sub(r'<string name="title_activity_main">.*?</string>',
-                         '<string name="title_activity_main">Bank Sampah Arjawinangun</string>', s)
-              strings_path.write_text(s, encoding="utf-8")
-
-          # Sync status bar / theme color to brand green (#0B6434)
-          styles_path = pathlib.Path("android/app/src/main/res/values/styles.xml")
-          if styles_path.exists():
-              st = styles_path.read_text(encoding="utf-8")
-              if "colorPrimaryDark" not in st:
-                  st = st.replace(
-                      '</style>',
-                      '    <item name="colorPrimary">#137A3D</item>\n'
-                      '    <item name="colorPrimaryDark">#0B6434</item>\n'
-                      '    <item name="colorAccent">#F4B400</item>\n'
-                      '</style>',
-                      1,
-                  )
-              styles_path.write_text(st, encoding="utf-8")
-          EOF
-
-      - name: Sync Capacitor after asset & manifest updates
+      - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x android/gradlew
+      - name: Make gradlew executable
+        working-directory: android
+        run: chmod +x gradlew
 
-      - name: Build Debug APK (langsung bisa di-install)
-        if: ${{ github.event.inputs.build_type != 'release' }}
+      - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Build Release APK (signed jika secret tersedia)
-        if: ${{ github.event.inputs.build_type == 'release' }}
+      - name: Build Release APK (Unsigned)
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
-            ./gradlew assembleRelease --no-daemon \
-              -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-          else
-            ./gradlew assembleDebug --no-daemon
-          fi
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Rename output APK
-        run: |
-          mkdir -p apk-output
-          if [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk apk-output/Bank-Sampah-Arjawinangun.apk
-          elif [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
-            cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/Bank-Sampah-Arjawinangun.apk
-          else
-            echo "APK tidak ditemukan!" && exit 1
-          fi
-          ls -lh apk-output/
-
-      - name: Upload APK Artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bank-Sampah-Arjawinangun-APK
-          path: apk-output/Bank-Sampah-Arjawinangun.apk
-          retention-days: 30
+          name: app-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish GitHub Release (khusus push tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
         with:
-          files: apk-output/Bank-Sampah-Arjawinangun.apk
-          name: "Bank Sampah Arjawinangun ${{ github.ref_name }}"
-          body: "File APK siap install untuk Android — Bank Sampah Arjawinangun."
+          name: app-release-unsigned-apk
+          path: android/app/build/outputs/apk/release/*.apk
