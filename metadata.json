@@ -1,0 +1,6 @@
+{
+  "name": "Bank Sampah Arjawinangun",
+  "description": "Aplikasi Bank Sampah Arjawinangun dengan kearifan lokal Cirebon untuk setor sampah terpilah, pantau saldo tabungan, riwayat setoran, dan edukasi lingkungan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,28 @@
+{
+  "appId": "id.arjawinangun.banksampah",
+  "appName": "Bank Sampah Arjawinangun",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#0B6434",
+  "android": {
+    "backgroundColor": "#0B6434",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "backgroundColor": "#0B6434",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": false,
+      "splashImmersive": false
+    }
+  }
+}

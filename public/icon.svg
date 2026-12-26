@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#0B6434"/>
+  <!-- Eco Recycling Symbol in Pure White -->
+  <g transform="translate(256 232)">
+    <!-- Top Leaf -->
+    <path d="M-8 -118C30 -118 62 -100 80 -70C52 -52 16 -46 -18 -54C-28 -78 -22 -104 -8 -118Z" fill="#FFFFFF"/>
+    <path d="M-12 -114C-48 -98 -74 -70 -84 -32L-42 -20C-34 -46 -18 -68 6 -82L-12 -114Z" fill="#FFFFFF"/>
+    <path d="M-10 -96C14 -82 36 -74 58 -72" stroke="#0B6434" stroke-width="10" stroke-linecap="round"/>
+    <!-- Right Arrow -->
+    <path d="M62 -56L108 16L134 2L116 74L46 58L70 44L34 -18Z" fill="#FFFFFF"/>
+    <!-- Bottom Left Arrow -->
+    <path d="M84 82L12 82L12 108L-46 60L12 12L12 38L84 38Z" fill="#FFFFFF"/>
+    <!-- Left Up Arrow -->
+    <path d="M-88 46L-114 -16L-140 -2L-110 -72L-42 -48L-66 -34L-44 26Z" fill="#FFFFFF"/>
+  </g>
+  <!-- Golden Cirebon Mega Mendung Accent -->
+  <path d="M88 358C108 358 118 338 142 338C164 338 172 362 196 362C216 362 226 376 256 376C286 376 296 362 316 362C340 362 348 338 370 338C394 338 404 358 424 358C406 382 384 398 354 398C332 398 320 416 288 416C274 416 266 426 256 426C246 426 238 416 224 416C192 416 180 398 158 398C128 398 106 382 88 358Z" stroke="#F4B400" stroke-width="14" stroke-linejoin="round" fill="none"/>
+  <path d="M132 372C146 364 162 364 174 376M380 372C366 364 350 364 338 376M212 392C228 386 244 392 256 402C268 392 284 386 300 392" stroke="#F4B400" stroke-width="10" stroke-linecap="round" fill="none"/>
+</svg>
