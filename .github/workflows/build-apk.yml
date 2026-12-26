@@ -41,7 +41,7 @@ jobs:
       - name: Add & Sync Capacitor Android
         run: |
           if [ ! -d "android" ]; then
-            npm install --legacy-peer-deps @capacitor/android
+            npm install --legacy-peer-deps @capacitor/core @capacitor/android
             npx --yes -p @capacitor/cli cap add android
           fi
           npx --yes -p @capacitor/cli cap sync android
