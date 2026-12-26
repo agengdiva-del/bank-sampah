@@ -39,7 +39,7 @@ jobs:
         run: npm run build
 
       - name: Sync Capacitor Android
-        run: npx cap sync android
+        run: npx --yes -p @capacitor/cli cap sync android
 
       - name: Make gradlew executable
         working-directory: android
